@@ -1,0 +1,23 @@
+name: トークンの確認(投稿しない)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Facebookページ・Instagramに読み取りでアクセスできるか確認
+        env:
+          TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          V: v27.0
+        run: |
+          set -e
+          curl -sf "https://graph.facebook.com/$V/113598260290956?fields=name,instagram_business_account%7Busername%7D&access_token=$TOKEN" \
+            | python3 -c "import json,sys; d=json.load(sys.stdin); print('Facebookページ:', d['name']); print('Instagram:', d['instagram_business_account']['username'])"
+          curl -sf "https://graph.facebook.com/$V/debug_token?input_token=$TOKEN&access_token=$TOKEN" \
+            | python3 -c "import json,sys; d=json.load(sys.stdin)['data']; print('種類:', d.get('type')); print('有効期限:', 'なし' if d.get('expires_at',0)==0 else d.get('expires_at')); print('権限:', ', '.join(d.get('scopes',[])))"
