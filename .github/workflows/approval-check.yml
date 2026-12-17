@@ -1,0 +1,14 @@
+name: 承認ボタンの確認(何も投稿しない)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    environment: sns-approval
+    steps:
+      - run: echo "承認されました(このワークフローは何もしません)"
