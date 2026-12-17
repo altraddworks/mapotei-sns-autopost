@@ -26,7 +26,7 @@ env:
   DOC_ID: ${{ github.event.client_payload.doc_id || inputs.doc_id }}
   FB_PAGE_ID: "113598260290956"      # Facebookページ「泉食堂マーポー亭」
   IG_USER_ID: "17841432170431054"    # Instagram mapotei_izumi
-  GRAPH_API_VERSION: v26.0
+  GRAPH_API_VERSION: v27.0
 
 jobs:
   prepare:

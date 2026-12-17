@@ -19,7 +19,7 @@ from datetime import datetime, timedelta, timezone
 SANITY_PROJECT_ID = os.environ.get("SANITY_PROJECT_ID", "g22ztg19")
 SANITY_DATASET = os.environ.get("SANITY_DATASET", "production")
 SITE_URL = os.environ.get("SITE_URL", "https://mapotei.com")
-GRAPH_VERSION = os.environ.get("GRAPH_API_VERSION", "v26.0")
+GRAPH_VERSION = os.environ.get("GRAPH_API_VERSION", "v27.0")
 FB_PAGE_ID = os.environ.get("FB_PAGE_ID", "")
 IG_USER_ID = os.environ.get("IG_USER_ID", "")
 PAYLOAD_PATH = os.environ.get("PAYLOAD_PATH", "payload.json")
