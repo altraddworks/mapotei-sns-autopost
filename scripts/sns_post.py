@@ -9,6 +9,7 @@
 """
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -64,6 +65,24 @@ def article_url(doc):
     return f"{SITE_URL}/{URL_SECTION[doc['_type']]}/{published:%Y/%m/%d}/{doc['wpId']}/"
 
 
+def instagram_image_url(image):
+    """Sanity の画像変換で、Instagram が受け付ける形(JPEG・縦横比 4:5〜1.91:1・幅1440以下)にする。"""
+    if not image:
+        return None
+    m = re.search(r"-(\d+)x(\d+)\.\w+$", image)
+    params = "fm=jpg&q=90"
+    if m:
+        w, h = int(m.group(1)), int(m.group(2))
+        ratio = w / h
+        if ratio < 0.8:  # 縦長すぎ → 4:5 に中央で切り抜く
+            params += "&w=1080&h=1350&fit=crop"
+        elif ratio > 1.91:  # 横長すぎ → 1.91:1 に切り抜く
+            params += "&w=1440&h=754&fit=crop"
+        elif w > 1440:
+            params += "&w=1440"
+    return f"{image}?{params}"
+
+
 def build_payload(doc):
     title = (doc.get("title") or "").strip()
     text = (doc.get("text") or "").strip() or (doc.get("excerpt") or "").strip()
@@ -72,9 +91,7 @@ def build_payload(doc):
     if len(ig_caption) > IG_CAPTION_MAX:
         ig_caption = ig_caption[: IG_CAPTION_MAX - 1] + "…"
     fb_message = f"{title}\n\n{text}\n\n{url}".strip()
-    image = doc.get("imageUrl")
-    # Instagram は JPEG のみ受け付けるため、Sanity の画像変換で JPEG にする
-    image_jpg = f"{image}?fm=jpg&q=90" if image else None
+    image_jpg = instagram_image_url(doc.get("imageUrl"))
     return {
         "doc_id": doc["_id"],
         "title": title,
