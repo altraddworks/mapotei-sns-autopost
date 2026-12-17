@@ -33,7 +33,7 @@ Sanity で「おしらせ」を公開すると、承認後に Instagram(mapotei_
 - URL: `https://api.github.com/repos/<owner>/<repo>/dispatches`
 - Dataset: `production`
 - Trigger on: **Create** のみ
-- Filter: `_type == "news"`
+- Filter: `_type in ["news", "blog", "shutten"]`(おしらせだけにするなら `_type == "news"`)
 - Projection:
   ```
   {"event_type": "sanity-news-published", "client_payload": {"doc_id": _id}}

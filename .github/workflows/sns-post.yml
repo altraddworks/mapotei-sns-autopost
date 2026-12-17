@@ -3,7 +3,7 @@ name: おしらせをSNSに投稿
 on:
   # Sanity で「おしらせ」が公開されると、SanityのWebhookからこの合図が届く
   repository_dispatch:
-    types: [sanity-news-published]
+    types: [sanity-news-published]  # おしらせ・ブログ・出店情報で共通
   # 手動で動かすとき(テスト・やり直し用)
   workflow_dispatch:
     inputs:

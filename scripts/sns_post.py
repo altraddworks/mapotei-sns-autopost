@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sanity の「おしらせ」を Instagram / Facebook ページに投稿する。
+"""Sanity の「おしらせ」「ブログ」「出店情報」を Instagram / Facebook ページに投稿する。
 
 使い方:
   python3 scripts/sns_post.py prepare <SanityのドキュメントID>   # 文案と画像を作って payload.json に保存
@@ -26,8 +26,8 @@ PAYLOAD_PATH = os.environ.get("PAYLOAD_PATH", "payload.json")
 JST = timezone(timedelta(hours=9))
 IG_CAPTION_MAX = 2200
 
-QUERY = """*[_id == $id && _type == "news"][0]{
-  _id, title, excerpt, category, wpId, publishedAt,
+QUERY = """*[_id == $id && _type in ["news", "blog", "shutten"]][0]{
+  _id, _type, title, excerpt, category, wpId, publishedAt,
   "text": pt::text(body),
   "imageUrl": thumbnail.asset->url
 }"""
@@ -55,9 +55,13 @@ def fetch_news(doc_id):
     return http_json(url).get("result")
 
 
+# Sanityの種類 → WebのURLの区切り(おしらせ / ブログ / 出店情報)
+URL_SECTION = {"news": "news", "blog": "blog", "shutten": "event"}
+
+
 def article_url(doc):
     published = datetime.fromisoformat(doc["publishedAt"].replace("Z", "+00:00")).astimezone(JST)
-    return f"{SITE_URL}/news/{published:%Y/%m/%d}/{doc['wpId']}/"
+    return f"{SITE_URL}/{URL_SECTION[doc['_type']]}/{published:%Y/%m/%d}/{doc['wpId']}/"
 
 
 def build_payload(doc):
@@ -114,7 +118,7 @@ def cmd_prepare(doc_id):
         sys.exit("下書き(drafts.)は対象外です。公開済みの記事だけ投稿します。")
     doc = fetch_news(doc_id)
     if not doc:
-        sys.exit(f"おしらせが見つかりません: {doc_id}")
+        sys.exit(f"記事が見つかりません(おしらせ・ブログ・出店情報のみ対象): {doc_id}")
     payload = build_payload(doc)
     if not payload["image_url"]:
         sys.exit("サムネイル画像がないため、Instagramに投稿できません。Sanityでサムネイルを設定してください。")
