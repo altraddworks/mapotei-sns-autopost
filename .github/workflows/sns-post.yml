@@ -1,0 +1,62 @@
+name: おしらせをSNSに投稿
+
+on:
+  # Sanity で「おしらせ」が公開されると、SanityのWebhookからこの合図が届く
+  repository_dispatch:
+    types: [sanity-news-published]
+  # 手動で動かすとき(テスト・やり直し用)
+  workflow_dispatch:
+    inputs:
+      doc_id:
+        description: "SanityのドキュメントID"
+        required: true
+      dry_run:
+        description: "確認だけ(投稿しない)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: sns-post-${{ github.event.client_payload.doc_id || inputs.doc_id }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DOC_ID: ${{ github.event.client_payload.doc_id || inputs.doc_id }}
+  FB_PAGE_ID: "113598260290956"      # Facebookページ「泉食堂マーポー亭」
+  IG_USER_ID: "17841432170431054"    # Instagram mapotei_izumi
+  GRAPH_API_VERSION: v26.0
+
+jobs:
+  prepare:
+    name: 文案と画像を用意
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sanityから記事を読む
+        run: python3 scripts/sns_post.py prepare "$DOC_ID"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: payload
+          path: payload.json
+          retention-days: 7
+
+  post:
+    name: 承認後にInstagram・Facebookへ投稿
+    needs: prepare
+    if: github.event_name == 'repository_dispatch' || inputs.dry_run == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # この environment に「承認者」を設定しておくと、承認されるまで投稿しない
+    environment: sns-approval
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: payload
+      - name: 投稿する
+        env:
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+        run: python3 scripts/sns_post.py post
